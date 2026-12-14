@@ -70,7 +70,7 @@
       "net.ipv4.tcp_tw_reuse" = 1;
 
       "vm.max_map_count" = 2147483647;
-      "vm.swappiness" = 10;
+      "vm.swappiness" = 180;
       "vm.page-cluster" = 0;
       "vm.watermark_scale_factor" = 150;
       "vm.vfs_cache_pressure" = 25;

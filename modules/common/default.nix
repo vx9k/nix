@@ -6,6 +6,7 @@
     ./packages.nix
     ./security.nix
     ./system.nix
+    ./zram.nix
   ];
 
   console.keyMap = "la-latin1";

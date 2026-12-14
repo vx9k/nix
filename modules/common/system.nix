@@ -16,6 +16,4 @@
     enableSystemSlice = true;
     enableUserSlices = true;
   };
-
-  zramSwap.enable = true;
 }
