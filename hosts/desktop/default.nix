@@ -6,6 +6,7 @@
     ./users.nix
     ./gui.nix
     ./git.nix
+    ./session.nix
   ];
 
   boot.loader = {
@@ -15,7 +16,5 @@
 
   time.timeZone = "America/Montevideo";
 
-  # First NixOS release installed on this machine. Do not change it;
-  # see https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion
   system.stateVersion = "27.05";
 }

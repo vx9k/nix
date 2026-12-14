@@ -10,7 +10,7 @@
       "sev"
       "tss"
       "video"
-      "wheel" # sudo
+      "wheel"
     ];
     packages = with pkgs; [
       btop-rocm

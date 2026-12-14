@@ -10,7 +10,6 @@
     usbutils
     wget
 
-    # Rust toolchain (from the fenix overlay).
     (fenix.complete.withComponents [
       "cargo"
       "clippy"

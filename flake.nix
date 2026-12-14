@@ -11,8 +11,11 @@
   };
 
   outputs =
-    { nixpkgs, ... }@inputs:
+    { self, nixpkgs, ... }@inputs:
     let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+
       mkHost =
         name:
         nixpkgs.lib.nixosSystem {
@@ -29,9 +32,15 @@
         "laptop"
       ] mkHost;
 
-      # `nix fmt` formats every .nix file in this repo.
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree.override {
+      formatter.${system} = pkgs.nixfmt-tree.override {
         settings.tree-root-file = "flake.nix";
       };
+
+      checks.${system}.formatting =
+        pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; }
+          ''
+            find ${self} -name '*.nix' -exec nixfmt --check {} +
+            touch $out
+          '';
     };
 }

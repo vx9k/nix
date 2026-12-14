@@ -1,4 +1,3 @@
-# Settings shared by every host.
 { pkgs, ... }:
 
 {

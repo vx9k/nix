@@ -1,4 +1,3 @@
-# Hand-written hardware settings (CPU, firmware, GPU).
 {
   hardware = {
     enableAllFirmware = true;
