@@ -3,6 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     ffmpeg
+    gh
     git
     lm_sensors
     neovim
