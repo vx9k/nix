@@ -17,6 +17,9 @@
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Not following our nixpkgs, so the builds match numtide's binary cache.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
