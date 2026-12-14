@@ -27,8 +27,12 @@
     };
   };
 
+  # niri reads this when ~/.config/niri/config.kdl does not exist.
+  environment.etc."niri/config.kdl".source = ./niri/config.kdl;
+
   environment.systemPackages = with pkgs; [
     cliphist
+    playerctl
     wayland-utils
     wev
     wl-clipboard
