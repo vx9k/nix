@@ -1,5 +1,20 @@
+{ inputs, pkgs, ... }:
+
 {
+  # https://github.com/xddxdd/nix-cachyos-kernel
+  # The pinned overlay builds against the flake's own nixpkgs, which is what
+  # the binary cache holds.
+  nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
+
+  nix.settings = {
+    substituters = [ "https://cache.lantian.pub/lantian" ];
+    trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+  };
+
   boot = {
+    # BORE scheduler, Clang ThinLTO, built for x86-64-v3
+    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-bore-lto-x86_64-v3;
+
     consoleLogLevel = 0;
 
     kernelModules = [ "tcp_bbr" ];
