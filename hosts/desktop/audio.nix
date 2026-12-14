@@ -181,11 +181,6 @@ in
             cmd = "load-module";
             args = "module-switch-on-connect";
           }
-          {
-            cmd = "load-module";
-            args = "module-gsettings";
-            flags = [ "nofail" ];
-          }
         ];
 
         "stream.properties" = streamProperties;
