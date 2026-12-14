@@ -1,3 +1,5 @@
+{ pkgs, ... }:
+
 {
   services.displayManager.ly.enable = true;
 
@@ -15,5 +17,24 @@
         "font.name.monospace.x-western" = "JetBrainsMono Nerd Font";
       };
     };
+
+    obs-studio = {
+      enable = true;
+      plugins = with pkgs.obs-studio-plugins; [
+        obs-pipewire-audio-capture
+        wlrobs
+      ];
+    };
   };
+
+  environment.systemPackages = with pkgs; [
+    cliphist
+    wayland-utils
+    wev
+    wl-clipboard
+    wlr-randr
+    wtype
+    # niri spawns it on demand to run X11 apps
+    xwayland-satellite
+  ];
 }
