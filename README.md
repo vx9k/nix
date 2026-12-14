@@ -7,18 +7,26 @@ NixOS configurations for my machines.
 ```
 flake.nix
 modules/common/     shared by every host
-  default.nix       kernel, console
+  default.nix       console
+  system.nix        kernel, nixos-init, etc overlay, userborn, oomd, zram
+  network.nix       resolved (cloudflare, dnssec, dns over tls), timesyncd
+  security.nix      sudo-rs
   nix.nix           nix settings, nixpkgs, nix-ld
-  packages.nix      system packages, rust toolchain
+  packages.nix      system packages, uutils, rust toolchain
   fonts.nix
 hosts/desktop/
   default.nix       boot, timezone, state version
   hardware-configuration.nix
   hardware.nix      cpu, firmware, gpu
-  networking.nix
+  kernel.nix        kernel parameters, sysctl
+  networking.nix    networkd, firewall
   users.nix
   gui.nix           ly, niri, firefox
-  session.nix       dbus, gnome keyring, xdg, portals
+  session.nix       dbus, gnome keyring, polkit, xdg, portals
+  audio.nix         pipewire, wireplumber
+  virtualisation.nix kvm, libvirt
+  tpm.nix           tpm2, pkcs11, openssl provider
+  audit.nix         audit, auditd
   git.nix           git, ssh, commit signing, hooks
 hosts/laptop/
   default.nix
@@ -27,7 +35,7 @@ hosts/laptop/
 ## Usage
 
 ```sh
-sudo nixos-rebuild switch --flake .#desktop
+sudo nixos-rebuild boot --flake .#desktop
 nix flake update
 ```
 

@@ -16,9 +16,14 @@
     udisks2.enable = true;
   };
 
-  security.pam.services = {
-    login.enableGnomeKeyring = true;
-    ly.enableGnomeKeyring = true;
+  security = {
+    polkit.enable = true;
+    soteria.enable = true;
+
+    pam.services = {
+      login.enableGnomeKeyring = true;
+      ly.enableGnomeKeyring = true;
+    };
   };
 
   programs = {

@@ -7,6 +7,11 @@
     ./gui.nix
     ./git.nix
     ./session.nix
+    ./kernel.nix
+    ./audio.nix
+    ./virtualisation.nix
+    ./tpm.nix
+    ./audit.nix
   ];
 
   boot.loader = {

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   environment.systemPackages = with pkgs; [
@@ -9,6 +9,10 @@
     pciutils
     usbutils
     wget
+
+    (lib.hiPrio uutils-coreutils-noprefix)
+    (lib.hiPrio uutils-diffutils)
+    (lib.hiPrio uutils-findutils)
 
     (fenix.complete.withComponents [
       "cargo"

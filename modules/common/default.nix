@@ -1,13 +1,12 @@
-{ pkgs, ... }:
-
 {
   imports = [
     ./fonts.nix
+    ./network.nix
     ./nix.nix
     ./packages.nix
+    ./security.nix
+    ./system.nix
   ];
-
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   console.keyMap = "la-latin1";
 }
