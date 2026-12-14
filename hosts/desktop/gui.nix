@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   services = {
@@ -48,6 +48,7 @@
 
   environment.systemPackages = with pkgs; [
     cliphist
+    inputs.poopterm.packages.${pkgs.stdenv.hostPlatform.system}.default
     playerctl
     wayland-utils
     wev

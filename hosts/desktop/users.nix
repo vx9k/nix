@@ -15,7 +15,6 @@
     packages = with pkgs; [
       btop-rocm
       fastfetch
-      foot
       fuzzel
     ];
   };

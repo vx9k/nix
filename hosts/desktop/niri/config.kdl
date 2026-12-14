@@ -103,7 +103,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Programs
-    Mod+S hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
+    Mod+S hotkey-overlay-title="Open a Terminal: poopterm" { spawn "poopterm"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Mod+Alt+V hotkey-overlay-title="Clipboard History: cliphist" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
 

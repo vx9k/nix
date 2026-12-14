@@ -34,10 +34,32 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
+    "poopterm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1797259461,
+        "narHash": "sha256-33a9qz5Fd23D7acSedSQ1IdE5v8lLkvPGaPoOe8OmPI=",
+        "owner": "poopware-laboratories",
+        "repo": "poopterm",
+        "rev": "ff25f72c265c7bdf7f33134a7c864fbd950aca2b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "poopware-laboratories",
+        "repo": "poopterm",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "fenix": "fenix",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "poopterm": "poopterm"
       }
     },
     "rust-analyzer-src": {
@@ -54,6 +76,27 @@
         "owner": "rust-lang",
         "ref": "nightly",
         "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "poopterm",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797176844,
+        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
         "type": "github"
       }
     }
