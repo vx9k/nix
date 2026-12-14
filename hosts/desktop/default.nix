@@ -5,6 +5,7 @@
     ./networking.nix
     ./users.nix
     ./gui.nix
+    ./gaming.nix
     ./git.nix
     ./session.nix
     ./kernel.nix
