@@ -2,14 +2,42 @@
 
 {
   environment.systemPackages = with pkgs; [
+    bat
+    dust
+    eza
+    fd
     ffmpeg
+    fzf
     gh
     git
+    hyperfine
+    jq
     lm_sensors
     neovim
     pciutils
+    ripgrep
+    tealdeer
     usbutils
     wget
+
+    # LLVM toolchain
+    llvmPackages_latest.clang
+    llvmPackages_latest.clang-tools
+    llvmPackages_latest.lld
+    llvmPackages_latest.lldb
+    llvmPackages_latest.llvm
+
+    # Build systems
+    cmake
+    meson
+    ninja
+    pkg-config
+
+    # Debugging and tracing
+    gdb
+    ltrace
+    strace
+    valgrind
 
     (lib.hiPrio uutils-coreutils-noprefix)
     (lib.hiPrio uutils-diffutils)

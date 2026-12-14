@@ -4,6 +4,7 @@
     ./hardware.nix
     ./networking.nix
     ./users.nix
+    ./shell.nix
     ./gui.nix
     ./gaming.nix
     ./git.nix

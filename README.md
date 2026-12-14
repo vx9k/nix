@@ -12,7 +12,7 @@ modules/common/     shared by every host
   network.nix       resolved (cloudflare, dnssec, dns over tls), timesyncd
   security.nix      sudo-rs
   nix.nix           nix settings, nixpkgs, nix-ld
-  packages.nix      system packages, uutils, rust toolchain
+  packages.nix      system packages, cli tools, uutils, llvm, rust toolchain
   fonts.nix
 hosts/desktop/
   default.nix       boot, timezone, state version
@@ -21,6 +21,7 @@ hosts/desktop/
   kernel.nix        kernel parameters, sysctl
   networking.nix    networkd, firewall
   users.nix
+  shell.nix         nushell for vx, bash for everyone else (blesh, fzf, starship, zoxide)
   gui.nix           ly, niri, firefox
   session.nix       dbus, gnome keyring, polkit, xdg, portals
   audio.nix         pipewire, wireplumber
