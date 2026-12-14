@@ -4,6 +4,14 @@
   services = {
     displayManager.ly.enable = true;
     flatpak.enable = true;
+
+    gnome = {
+      # Nautilus search and recent files
+      localsearch.enable = true;
+      tinysparql.enable = true;
+      # Spacebar quick preview in Nautilus
+      sushi.enable = true;
+    };
   };
 
   # NixOS does not manage Flatpak remotes, so add Flathub at boot.
@@ -46,7 +54,18 @@
   # niri reads this when ~/.config/niri/config.kdl does not exist.
   environment.etc."niri/config.kdl".source = ./niri/config.kdl;
 
+  xdg.mime.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
+
   environment.systemPackages = with pkgs; [
+    adwaita-icon-theme
+    adwaita-icon-theme-legacy
+    hicolor-icon-theme
+
+    nautilus
+    # Video and ebook thumbnails in Nautilus
+    ffmpegthumbnailer
+    gnome-epub-thumbnailer
+
     cliphist
     inputs.poopterm.packages.${pkgs.stdenv.hostPlatform.system}.default
     playerctl
