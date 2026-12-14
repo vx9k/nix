@@ -1,7 +1,23 @@
 { pkgs, ... }:
 
 {
-  services.displayManager.ly.enable = true;
+  services = {
+    displayManager.ly.enable = true;
+    flatpak.enable = true;
+  };
+
+  # NixOS does not manage Flatpak remotes, so add Flathub at boot.
+  systemd.services.flatpak-flathub = {
+    description = "Add the Flathub Flatpak remote";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '';
+  };
 
   programs = {
     niri.enable = true;
