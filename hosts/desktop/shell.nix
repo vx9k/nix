@@ -24,6 +24,14 @@ in
       ];
 
       interactiveShellInit = ''
+        # nu doesn't read /etc/profile, so add this for shells started outside
+        # the graphical session too.
+        $env.PATH = (
+          $env.PATH | split row (char esep)
+          | prepend ($nu.home-dir | path join ".local" "bin")
+          | uniq
+        )
+
         $env.config.show_banner = false
         $env.config.buffer_editor = "nvim"
         $env.config.rm.always_trash = true
@@ -35,6 +43,20 @@ in
           sync_on_enter: true
           isolation: true
         }
+
+        # The default menus hard-code green and yellow; use attributes instead
+        # so they follow the terminal's palette.
+        $env.config.menus = (
+          $env.config.menus | each {|menu|
+            $menu | upsert style {
+              text: { attr: n }
+              selected_text: { attr: r }
+              description_text: { attr: d }
+              match_text: { attr: u }
+              selected_match_text: { attr: ur }
+            }
+          }
+        )
 
         $env.config.completions.algorithm = "fuzzy"
         $env.config.completions.case_sensitive = false
@@ -92,6 +114,8 @@ in
   };
 
   environment = {
+    # Adds ~/.local/bin to the login environment, so the whole session sees it
+    localBinInPath = true;
     shells = [ pkgs.nushell ];
     systemPackages = [
       pkgs.carapace
