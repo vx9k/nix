@@ -284,11 +284,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797313585,
-        "narHash": "sha256-km4CObcTgdSqDeNj06/4LPleXOps4npzWfr2IcGDTqw=",
+        "lastModified": 1797329419,
+        "narHash": "sha256-roJSkHR7aU3D3jb1XSP0fRCindQFWYgHuc3+9grVC4E=",
         "owner": "vx9k",
         "repo": "wt-nix",
-        "rev": "2d4502096ef9eda8e3e55cd6cc1f97a26a473a56",
+        "rev": "be07969b6ef3a5c8ff2a6d924d569dc3267dc6d1",
         "type": "github"
       },
       "original": {
