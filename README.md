@@ -30,8 +30,8 @@ hosts/desktop/
   tpm.nix           tpm2, pkcs11, openssl provider
   audit.nix         audit, auditd
   git.nix           git, ssh, commit signing, hooks
-hosts/laptop/
-  default.nix
+hooks/
+  pre-commit        nix fmt, statix, deadnix
 ```
 
 ## Usage
@@ -45,13 +45,18 @@ nix flake update
 
 ```sh
 nix fmt
-nix build .#checks.x86_64-linux.{formatting,statix,deadnix}
+nix flake check
 ```
 
 nixfmt for formatting, statix for anti-patterns (settings in `statix.toml`,
 which skips generated `hardware-configuration.nix` files), deadnix for unused
-code. The pre-commit hook in `.git/hooks/pre-commit` runs `nix fmt` and the two
-linters; it is not tracked, so recreate it in a fresh clone.
+code. `nix flake check` runs all three and evaluates every host.
+
+`hooks/pre-commit` runs both before each commit. Link it in a fresh clone:
+
+```sh
+ln -sf ../../hooks/pre-commit .git/hooks/pre-commit
+```
 
 ## Adding a host
 

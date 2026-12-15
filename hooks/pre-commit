@@ -1,0 +1,9 @@
+#!/bin/sh
+# Install in a clone with: ln -sf ../../hooks/pre-commit .git/hooks/pre-commit
+set -e
+
+# Format in place, failing the commit if anything changed so it can be restaged.
+nix fmt -- --fail-on-change
+
+# Formatting, statix and deadnix checks, and evaluation of every host.
+nix flake check

@@ -41,7 +41,6 @@
     {
       nixosConfigurations = nixpkgs.lib.genAttrs [
         "desktop"
-        "laptop"
       ] mkHost;
 
       formatter.${system} = pkgs.nixfmt-tree.override {
