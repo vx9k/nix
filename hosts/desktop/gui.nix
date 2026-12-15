@@ -91,7 +91,12 @@ let
 in
 {
   services = {
-    displayManager.ly.enable = true;
+    displayManager.ly = {
+      enable = true;
+      settings = {
+        tty = 2;
+      };
+    };
     flatpak.enable = true;
 
     gnome = {
