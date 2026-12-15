@@ -9,9 +9,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Not following our nixpkgs: the kernel patches are tied to its own pin,
-    # and only the pinned build is in the binary cache.
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # Not following our nixpkgs: only builds against Chaotic's own pin are in
+    # its binary cache. nyxpkgs-unstable is the branch that is always cached.
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     fenix = {
       url = "github:nix-community/fenix";

@@ -1,19 +1,15 @@
 { inputs, pkgs, ... }:
 
 {
-  # https://github.com/xddxdd/nix-cachyos-kernel
-  # The pinned overlay builds against the flake's own nixpkgs, which is what
-  # the binary cache holds.
-  nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
-
-  nix.settings = {
-    substituters = [ "https://cache.lantian.pub/lantian" ];
-    trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
-  };
+  # https://github.com/chaotic-cx/nyx
+  # Adds Chaotic's overlay and its binary cache. The overlay builds against
+  # Chaotic's own nixpkgs pin, which is what the cache holds.
+  imports = [ inputs.chaotic.nixosModules.default ];
 
   boot = {
-    # BORE scheduler, Clang ThinLTO, built for x86-64-v3
-    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-bore-lto-x86_64-v3;
+    # CachyOS default: BORE + sched_ext, Clang ThinLTO, generic x86-64.
+    # Chaotic only caches generic and Zen 4 builds, and Zen 4 won't run on Zen 3.
+    kernelPackages = pkgs.linuxPackages_cachyos;
 
     consoleLogLevel = 0;
 

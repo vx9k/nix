@@ -18,7 +18,7 @@ hosts/desktop/
   default.nix       boot, timezone, state version
   hardware-configuration.nix
   hardware.nix      cpu, firmware, gpu
-  kernel.nix        cachyos kernel (bore, lto, x86-64-v3), parameters, sysctl
+  kernel.nix        cachyos kernel from chaotic-nyx (bore, lto), parameters, sysctl
   networking.nix    networkd, firewall
   users.nix
   shell.nix         nushell for vx, bash for everyone else (blesh, fzf, starship, zoxide)
