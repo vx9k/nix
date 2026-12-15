@@ -63,7 +63,31 @@ let
     # Experimental on Linux (bug 1927058): run GPU work in its own process,
     # so a driver crash restarts that process instead of the browser.
     "layers.gpu-process.enabled" = true;
+
+    # Audio, matched to the PipeWire graph in audio.nix (fixed 192 kHz,
+    # quantum 1024). Media playback already opens streams at the content's
+    # own rate and leaves resampling to PipeWire. Web Audio and WebRTC run
+    # at cubeb's preferred rate, the server's 192 kHz unless forced; at
+    # 48 kHz they do a quarter of the work and PipeWire's quality-14
+    # resampler upsamples instead of Firefox's.
+    "media.cubeb.force_sample_rate" = 48000;
   };
+
+  # Set with pref() rather than lockPref(): Firefox ignores these unless they
+  # are user values (Preferences::HasUserValue in CubebUtils.cpp).
+  firefoxUserPrefs = {
+    # Web Audio and WebRTC buffer: 256 frames at 48 kHz is 5.33 ms, one
+    # PipeWire quantum (1024 at 192 kHz). Default 512.
+    "media.cubeb_latency_mtg_frames" = 256;
+  };
+
+  prefLines =
+    fn: prefs:
+    lib.concatStrings (
+      lib.mapAttrsToList (name: value: ''
+        ${fn}(${builtins.toJSON name}, ${builtins.toJSON value});
+      '') prefs
+    );
 in
 {
   services = {
@@ -105,11 +129,7 @@ in
       # through the enterprise policy, which rejects any pref outside an
       # allowlist (font.*, image.* and others), and applies too late for
       # prefs Firefox reads once at startup.
-      autoConfig = lib.concatStrings (
-        lib.mapAttrsToList (name: value: ''
-          lockPref(${builtins.toJSON name}, ${builtins.toJSON value});
-        '') firefoxPrefs
-      );
+      autoConfig = prefLines "lockPref" firefoxPrefs + prefLines "pref" firefoxUserPrefs;
     };
 
     obs-studio = {
