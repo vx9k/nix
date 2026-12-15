@@ -12,6 +12,7 @@
     ./kernel.nix
     ./chaotic.nix
     ./audio.nix
+    ./clipping.nix
     ./virtualisation.nix
     ./tpm.nix
     ./audit.nix

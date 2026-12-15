@@ -120,6 +120,17 @@ binds {
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
 
+    // Clipping (clipping.nix). Numpad keys that ignore NumLock. niri takes
+    // them before the focused window, so they work in Flatpak games too.
+    //   Enter: save the last 30 s to ~/Videos/Clips and copy it to the clipboard
+    //   -:     turn the replay buffer off/on (frees the CPU it uses to encode)
+    //   *:     open ~/Videos/Clips
+    //   /:     show whether the replay buffer is on
+    KP_Enter    repeat=false hotkey-overlay-title="Save Clip (last 30 s)" { spawn "clip-save"; }
+    KP_Subtract repeat=false hotkey-overlay-title="Clip Buffer On/Off" { spawn "clip-toggle"; }
+    KP_Multiply repeat=false hotkey-overlay-title="Open Clips Folder" { spawn-sh "mkdir -p ~/Videos/Clips && nautilus --new-window ~/Videos/Clips"; }
+    KP_Divide   repeat=false hotkey-overlay-title="Clip Buffer Status" { spawn "clip-status"; }
+
     // Windows
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }
