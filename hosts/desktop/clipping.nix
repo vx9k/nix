@@ -72,9 +72,9 @@ let
       bytes=$(stat -c %s "$path")
       size="$((bytes / 1000000)).$((bytes / 100000 % 10)) MB"
       if [ "$bytes" -gt 25000000 ]; then
-        ${notify} --urgency=critical "Clip saved · $size (too big)"
+        ${notify} --urgency=critical "Clip saved | $size (too big)"
       else
-        ${notify} "Clip saved · $size"
+        ${notify} "Clip saved | $size"
       fi
     '';
   };
@@ -107,8 +107,10 @@ let
     text = ''
       if systemctl --user is-active --quiet clip-replay.service; then
         since=$(systemctl --user show clip-replay.service -p ActiveEnterTimestamp --value)
-        mins=$(( ($(date +%s) - $(date -d "$since" +%s)) / 60 ))
-        msg="Clipping on · $mins min"
+        # Seconds a save would capture: time running, up to the buffer length.
+        ready=$(( $(date +%s) - $(date -d "$since" +%s) ))
+        if [ "$ready" -gt ${toString seconds} ]; then ready=${toString seconds}; fi
+        msg="Clipping on | $ready s ready"
       else
         msg="Clipping off"
       fi
