@@ -41,12 +41,17 @@ sudo nixos-rebuild boot --flake .#desktop
 nix flake update
 ```
 
-## Formatting
+## Formatting and linting
 
 ```sh
 nix fmt
-nix build .#checks.x86_64-linux.formatting
+nix build .#checks.x86_64-linux.{formatting,statix,deadnix}
 ```
+
+nixfmt for formatting, statix for anti-patterns (settings in `statix.toml`,
+which skips generated `hardware-configuration.nix` files), deadnix for unused
+code. The pre-commit hook in `.git/hooks/pre-commit` runs `nix fmt` and the two
+linters; it is not tracked, so recreate it in a fresh clone.
 
 ## Adding a host
 

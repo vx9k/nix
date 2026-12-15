@@ -48,11 +48,22 @@
         settings.tree-root-file = "flake.nix";
       };
 
-      checks.${system}.formatting =
-        pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; }
-          ''
-            find ${self} -name '*.nix' -exec nixfmt --check {} +
-            touch $out
-          '';
+      checks.${system} =
+        let
+          check =
+            name: tool: command:
+            pkgs.runCommand name { nativeBuildInputs = [ tool ]; } ''
+              cd ${self}
+              ${command}
+              touch $out
+            '';
+        in
+        {
+          formatting = check "formatting" pkgs.nixfmt "find . -name '*.nix' -exec nixfmt --check {} +";
+          # Anti-patterns; settings and ignored files in statix.toml.
+          statix = check "statix" pkgs.statix "statix check --config statix.toml .";
+          # Unused bindings and arguments.
+          deadnix = check "deadnix" pkgs.deadnix "deadnix --fail .";
+        };
     };
 }
