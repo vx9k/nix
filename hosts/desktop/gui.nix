@@ -1,5 +1,54 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
+let
+  # Locked about:config prefs. Performance ones are adapted from Betterfox's
+  # Fastfox (v154), checked against Firefox 164's defaults, plus tweaks for
+  # this machine (RX 6500 XT, Wayland, 31 GB RAM, cache on SSD).
+  firefoxPrefs = {
+    # Fonts
+    "gfx.webrender.quality.force-subpixel-aa-where-possible" = false;
+    "font.name.sans-serif.x-western" = "Inter";
+    "font.name.serif.x-western" = "Source Serif 4";
+    "font.name.monospace.x-western" = "JetBrainsMono Nerd Font";
+
+    # Rendering and image decoding
+    "gfx.content.skia-font-cache-size" = 20; # MB, default 5
+    "image.mem.decode_bytes_at_a_time" = 32768; # default 16384
+
+    # Media buffering
+    "media.cache_readahead_limit" = 3600; # seconds, default 60
+    "media.cache_resume_threshold" = 1800; # seconds, default 30
+    "media.memory_caches_combined_limit_kb" = 1048576; # default 524288
+
+    # Caches
+    "browser.cache.memory.capacity" = 262144; # KB, default -1 (auto, ~32 MB)
+    "browser.cache.disk.smart_size.enabled" = false;
+    "browser.cache.disk.capacity" = 1048576; # KB, default 256000
+
+    # Network concurrency
+    "network.buffer.cache.size" = 65535; # default 32768
+    "network.buffer.cache.count" = 48; # default 24
+    "network.http.max-connections" = 1800; # default 900
+    "network.http.max-persistent-connections-per-server" = 10; # default 6
+    "network.http.max-urgent-start-excessive-connections-per-host" = 5; # default 3
+    "network.http.request.max-start-delay" = 5; # default 10
+
+    # Navi 24 decodes H.264, HEVC and VP9 but not AV1. Without AV1, sites
+    # serve VP9, which the GPU decodes instead of the CPU.
+    "media.av1.enabled" = false;
+    # Experimental: export Vulkan Video decoder output zero-copy as DRM PRIME.
+    # Vulkan decode itself is already on in Nightly.
+    "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
+    # Experimental on Linux (bug 1927058): run GPU work in its own process,
+    # so a driver crash restarts that process instead of the browser.
+    "layers.gpu-process.enabled" = true;
+  };
+in
 {
   services = {
     displayManager.ly.enable = true;
@@ -36,14 +85,15 @@
     firefox = {
       enable = true;
       package = pkgs.firefox_nightly;
-      preferences = {
-        "gfx.font_rendering.cleartype_params.rendering_mode" = 2;
-        "gfx.webrender.quality.force-subpixel-aa-where-possible" = false;
-
-        "font.name.sans-serif.x-western" = "Inter";
-        "font.name.serif.x-western" = "Source Serif 4";
-        "font.name.monospace.x-western" = "JetBrainsMono Nerd Font";
-      };
+      # Set through AutoConfig rather than `preferences`: that option goes
+      # through the enterprise policy, which rejects any pref outside an
+      # allowlist (font.*, image.* and others), and applies too late for
+      # prefs Firefox reads once at startup.
+      autoConfig = lib.concatStrings (
+        lib.mapAttrsToList (name: value: ''
+          lockPref(${builtins.toJSON name}, ${builtins.toJSON value});
+        '') firefoxPrefs
+      );
     };
 
     obs-studio = {
