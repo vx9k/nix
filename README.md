@@ -19,10 +19,11 @@ hosts/desktop/
   hardware-configuration.nix
   hardware.nix      cpu, firmware, gpu
   kernel.nix        cachyos kernel from chaotic-nyx (bore, lto), parameters, sysctl
+  chaotic.nix       chaotic-nyx module and cache, mesa-git, nix-git
   networking.nix    networkd, firewall
   users.nix
   shell.nix         nushell for vx, bash for everyone else (blesh, fzf, starship, zoxide)
-  gui.nix           ly, niri, firefox
+  gui.nix           ly, niri-git, firefox-nightly
   session.nix       dbus, gnome keyring, polkit, xdg, portals
   audio.nix         pipewire, wireplumber
   virtualisation.nix kvm, libvirt

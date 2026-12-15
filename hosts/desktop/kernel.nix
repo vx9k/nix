@@ -1,11 +1,6 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  # https://github.com/chaotic-cx/nyx
-  # Adds Chaotic's overlay and its binary cache. The overlay builds against
-  # Chaotic's own nixpkgs pin, which is what the cache holds.
-  imports = [ inputs.chaotic.nixosModules.default ];
-
   boot = {
     # CachyOS default: BORE + sched_ext, Clang ThinLTO, generic x86-64.
     # Chaotic only caches generic and Zen 4 builds, and Zen 4 won't run on Zen 3.

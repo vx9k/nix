@@ -28,10 +28,14 @@
   };
 
   programs = {
-    niri.enable = true;
+    niri = {
+      enable = true;
+      package = pkgs.niri_git;
+    };
 
     firefox = {
       enable = true;
+      package = pkgs.firefox_nightly;
       preferences = {
         "gfx.font_rendering.cleartype_params.rendering_mode" = 2;
         "gfx.webrender.quality.force-subpixel-aa-where-possible" = false;

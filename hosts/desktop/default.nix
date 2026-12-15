@@ -10,6 +10,7 @@
     ./git.nix
     ./session.nix
     ./kernel.nix
+    ./chaotic.nix
     ./audio.nix
     ./virtualisation.nix
     ./tpm.nix
