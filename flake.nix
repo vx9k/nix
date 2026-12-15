@@ -44,6 +44,7 @@
           modules = [
             ./modules/common
             ./hosts/${name}
+            inputs.pi-web.nixosModules.default
           ];
         };
     in
