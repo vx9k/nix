@@ -11,6 +11,7 @@
       "tss"
       "video"
       "wheel"
+      "pi-web"
     ];
     packages = with pkgs; [
       btop-rocm
