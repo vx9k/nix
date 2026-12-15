@@ -20,6 +20,13 @@
 
     # Not following our nixpkgs, so the builds match numtide's binary cache.
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # War Thunder: FHS wrapper around Gaijin's official launcher, which it
+    # downloads at runtime (nothing from Gaijin is in the store).
+    wt-nix = {
+      url = "github:vx9k/wt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

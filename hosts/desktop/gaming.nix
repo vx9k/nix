@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
+  # https://github.com/vx9k/wt-nix
+  imports = [ inputs.wt-nix.nixosModules.default ];
+
   programs = {
     steam = {
       enable = true;
@@ -10,6 +13,12 @@
       extest.enable = true;
       # Big Picture session in gamescope, selectable from ly
       gamescopeSession.enable = true;
+    };
+
+    warthunder = {
+      enable = true;
+      # Peer-to-peer game downloads (TCP + uTP on 27032, LAN discovery on 6771)
+      openFirewall = true;
     };
 
     gamescope.enable = true;

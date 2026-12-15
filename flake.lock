@@ -220,7 +220,8 @@
         "fenix": "fenix",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs_3",
-        "poopterm": "poopterm"
+        "poopterm": "poopterm",
+        "wt-nix": "wt-nix"
       }
     },
     "rust-analyzer-src": {
@@ -273,6 +274,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "wt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797313585,
+        "narHash": "sha256-km4CObcTgdSqDeNj06/4LPleXOps4npzWfr2IcGDTqw=",
+        "owner": "vx9k",
+        "repo": "wt-nix",
+        "rev": "2d4502096ef9eda8e3e55cd6cc1f97a26a473a56",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vx9k",
+        "repo": "wt-nix",
         "type": "github"
       }
     }

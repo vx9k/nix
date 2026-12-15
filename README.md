@@ -24,6 +24,7 @@ hosts/desktop/
   users.nix
   shell.nix         nushell for vx, bash for everyone else (blesh, fzf, starship, zoxide)
   gui.nix           ly, niri-git, firefox-nightly
+  gaming.nix        steam, gamescope, gamemode, mangohud, war thunder (wt-nix)
   session.nix       dbus, gnome keyring, polkit, xdg, portals
   audio.nix         pipewire, wireplumber
   virtualisation.nix kvm, libvirt
