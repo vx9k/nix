@@ -56,6 +56,11 @@
       "rustfmt"
     ])
 
+    # Web development. npm ships with Node.js.
+    nodejs_latest
+    pnpm
+    eslint
+
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
   ];
 }
