@@ -119,7 +119,9 @@ in
         "context.properties" = {
           "mem.warn-mlock" = false;
           "mem.allow-mlock" = true;
-          "mem.mlock-all" = true;
+          # No "mem.mlock-all": this section is read by every PipeWire client
+          # (niri, the portal, recorders), and it pinned all of their memory,
+          # over 3 GB in total. The pipewire and pipewire-pulse servers keep it.
           "log.level" = 0;
           "default.clock.quantum-limit" = 16384;
         };
