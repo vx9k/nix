@@ -13,6 +13,12 @@
     kernelParams = [
       "quiet"
       "splash"
+      # CachyOS builds overlayfs with CONFIG_OVERLAY_FS_INDEX=y; the stock
+      # NixOS kernel leaves it off. With the index on, the kernel refuses a
+      # second overlay on the same upperdir, which is how switching the /etc
+      # overlay works, and activation then unmounts /etc without a
+      # replacement.
+      "overlay.index=0"
       "accept_memory=eager"
       "amd_iommu=pgtbl_v2"
       "amd_pstate=active"
