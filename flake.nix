@@ -9,6 +9,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    pi-web.url = "github:vx9k/pi-web";
+
     # Not following our nixpkgs: only builds against Chaotic's own pin are in
     # its binary cache. nyxpkgs-unstable is the branch that is always cached.
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
