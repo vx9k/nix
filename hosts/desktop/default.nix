@@ -18,7 +18,11 @@
   ];
 
   boot.loader = {
-    systemd-boot.enable = true;
+    systemd-boot = {
+      enable = true;
+      # Generations shown in the boot menu. Each also gets a stable-mesa entry.
+      configurationLimit = 3;
+    };
     efi.canTouchEfiVariables = true;
   };
 
