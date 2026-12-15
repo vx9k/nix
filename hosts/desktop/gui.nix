@@ -38,6 +38,22 @@ let
     "network.http.max-urgent-start-excessive-connections-per-host" = 5; # default 3
     "network.http.request.max-start-delay" = 5; # default 10
 
+    # Scrolling: Smoothfox's "Natural Smooth Scrolling V3" for 120 Hz+, close
+    # to Chrome's. Nightly already has MSD physics on; this softens the
+    # springs. Float prefs are strings in Firefox.
+    "general.smoothScroll.msdPhysics.enabled" = true;
+    "general.smoothScroll.msdPhysics.continuousMotionMaxDeltaMS" = 12; # default 120
+    "general.smoothScroll.msdPhysics.motionBeginSpringConstant" = 600; # default 1250
+    "general.smoothScroll.msdPhysics.regularSpringConstant" = 650; # default 1000
+    "general.smoothScroll.msdPhysics.slowdownMinDeltaMS" = 25; # default 12
+    "general.smoothScroll.msdPhysics.slowdownMinDeltaRatio" = "2"; # default 1.3
+    "general.smoothScroll.msdPhysics.slowdownSpringConstant" = 250; # default 2000
+    "general.smoothScroll.currentVelocityWeighting" = "1"; # default 0.25
+    "general.smoothScroll.stopDecelerationWeighting" = "1"; # default 0.4
+    # 3x wheel speed. Setting this turns off the GTK system scroll override,
+    # which otherwise scrolls at 2x while this is left at 100.
+    "mousewheel.default.delta_multiplier_y" = 300;
+
     # Navi 24 decodes H.264, HEVC and VP9 but not AV1. Without AV1, sites
     # serve VP9, which the GPU decodes instead of the CPU.
     "media.av1.enabled" = false;
