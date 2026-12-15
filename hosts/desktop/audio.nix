@@ -13,8 +13,11 @@ let
     "uclamp.max" = 1024;
   };
 
+  # No "node.autoconnect" here: stream.properties apply to every pw_stream,
+  # video included. Forcing it on niri's screencast source makes WirePlumber
+  # look for a sink to link it to, fail with "no target node available",
+  # and error the stream, which leaves the viewer on a black screen.
   streamProperties = {
-    "node.autoconnect" = true;
     "resample.quality" = 14;
     "channelmix.normalize" = false;
     "channelmix.mix-lfe" = false;
