@@ -2,6 +2,9 @@
 
 {
   nix = {
+    # Flakes only: no nix-channel, and <nixpkgs> resolves to this flake's pin.
+    channel.enable = false;
+
     settings = {
       auto-optimise-store = true;
       experimental-features = [
