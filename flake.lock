@@ -214,11 +214,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797342994,
-        "narHash": "sha256-PxJK4QxM9tzec1TadKAoCbckZhdSI3UjtpfUOLQ5q+A=",
+        "lastModified": 1797344161,
+        "narHash": "sha256-kLSwRs6sjMt/aAvZLu564IudqWU9RZ/I3DDNXxGTxMU=",
         "owner": "vx9k",
         "repo": "pi-web",
-        "rev": "c7d233b636a4aa0450df7fb0656ee94af61134e8",
+        "rev": "472ddd36d0d833acbecc2fd308ff981e5494e5fe",
         "type": "github"
       },
       "original": {
