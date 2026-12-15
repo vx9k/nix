@@ -8,13 +8,7 @@
 let
   customPrism = pkgs.prismlauncher.override {
     jdks = [
-      pkgs.graalvmPackages.graalvm-oracle # Primary JDK 25 (Graal JIT + GenZGC)
-    ];
-    additionalLibraries = [
-      pkgs.wayland
-      pkgs.libxkbcommon
-      pkgs.libdecor
-      pkgs.glfw3-minecraft # Patched GLFW with Wayland windowing & cursor grab fixes
+      pkgs.graalvmPackages.graalvm-oracle
     ];
   };
 in
