@@ -7,6 +7,11 @@
       implementation = "broker";
     };
 
+    psd = {
+      enable = true;
+      resyncTimer = "30min";
+    };
+
     gnome = {
       gnome-keyring.enable = true;
       gcr-ssh-agent.enable = true;
