@@ -10,6 +10,7 @@
     ./git.nix
     ./session.nix
     ./kernel.nix
+    ./power.nix
     ./chaotic.nix
     ./audio.nix
     ./clipping.nix
