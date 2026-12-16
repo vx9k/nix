@@ -33,6 +33,7 @@
     llvmPackages_latest.lldb
     llvmPackages_latest.llvm
     zig
+    zls
 
     # Build systems
     cmake
