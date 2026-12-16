@@ -1,5 +1,11 @@
+{ inputs, ... }:
+
 {
   imports = [
+    inputs.disko.nixosModules.disko
+    (import ./disko.nix { })
+    ./filesystems.nix
+    ./boot-splash.nix
     ./hardware-configuration.nix
     ./hardware.nix
     ./networking.nix

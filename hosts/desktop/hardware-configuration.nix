@@ -19,31 +19,7 @@
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
-  fileSystems."/" = {
-    device = "/dev/disk/by-uuid/35434a61-0e32-40da-80cd-3970d245ca2b";
-    fsType = "btrfs";
-  };
-
-  fileSystems."/nix" = {
-    device = "/dev/disk/by-uuid/35434a61-0e32-40da-80cd-3970d245ca2b";
-    fsType = "btrfs";
-    options = [ "subvol=nix" ];
-  };
-
-  fileSystems."/home" = {
-    device = "/dev/disk/by-uuid/35434a61-0e32-40da-80cd-3970d245ca2b";
-    fsType = "btrfs";
-    options = [ "subvol=home" ];
-  };
-
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/D341-A84E";
-    fsType = "vfat";
-    options = [
-      "fmask=0077"
-      "dmask=0077"
-    ];
-  };
+  # fileSystems come from ./disko.nix.
 
   swapDevices = [ ];
 

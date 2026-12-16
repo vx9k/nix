@@ -16,10 +16,13 @@ modules/common/     shared by every host
   pi-web.nix        local pi-web gateway (web search/fetch for pi)
   fonts.nix
 hosts/desktop/
-  default.nix       boot, timezone, state version
+  default.nix       boot loader, timezone, state version
+  disko.nix         disk layout: esp + encrypted bcachefs pooled over ssd and hdd
+  filesystems.nix   bcachefs support (out-of-tree module, stage 1 unlock)
+  boot-splash.nix   plymouth, tribar theme
   hardware-configuration.nix
   hardware.nix      cpu, firmware, gpu
-  kernel.nix        cachyos kernel from chaotic-nyx (bore, lto), parameters, sysctl
+  kernel.nix        cachyos-bore kernel from chaotic-nyx (gcc), parameters, sysctl
   chaotic.nix       chaotic-nyx module and cache, mesa-git, nix-git
   networking.nix    networkd, firewall
   users.nix
@@ -42,6 +45,67 @@ hooks/
 sudo nixos-rebuild boot --flake .#desktop
 nix flake update
 ```
+
+## Disk layout
+
+`hosts/desktop/disko.nix` describes both disks; [disko](https://github.com/nix-community/disko)
+partitions and formats them, and generates the `fileSystems` entries, so
+`hardware-configuration.nix` has none.
+
+| Disk | Partition | Contents |
+| --- | --- | --- |
+| SSD (`ssdDisk`) | `ESP`, 2G | vfat, `/boot`, discard |
+| SSD (`ssdDisk`) | `root`, rest | bcachefs member, label `ssd`, discard |
+| HDD (`hddDisk`) | `root`, all | bcachefs member, label `hdd` |
+
+The two members form one encrypted bcachefs filesystem, `nixos`, mounted at
+`/`, compressed with zstd. Writes go to the SSD (`foreground_target=ssd`) and
+are moved to the HDD in the background (`background_target=hdd`); data read
+from the HDD is cached on the SSD again (`promote_target=ssd`). Swap is zram
+only.
+
+At boot, stage 1 asks for the passphrase through plymouth, then mounts `/`
+once both disks are present (it waits up to 30 s for a missing one).
+
+## Installing
+
+This wipes **both** disks. It is only for a fresh install: switching a system
+installed on another layout to this configuration leaves it unbootable.
+
+1. Boot a NixOS installer with the **latest-kernel** image (the regular
+   minimal image's LTS kernel has no bcachefs). Check with
+   `sudo modprobe bcachefs`.
+2. Get this repository onto the installer and `cd` into it.
+3. Write the passphrase to the file disko reads it from (one line; the
+   trailing newline is dropped, so `echo` is fine):
+
+   ```sh
+   read -rs pass && echo "$pass" > /tmp/disk.key && unset pass
+   ```
+
+4. Partition, format and mount at `/mnt`. To use other disks, add
+   `--arg ssdDisk '"/dev/disk/by-id/..."'` and/or
+   `--arg hddDisk '"/dev/disk/by-id/..."'`:
+
+   ```sh
+   sudo nix --extra-experimental-features 'nix-command flakes' \
+     run github:nix-community/disko -- \
+     --mode destroy,format,mount hosts/desktop/disko.nix
+   ```
+
+5. Install, copy the repository over, and clean up:
+
+   ```sh
+   sudo nixos-install --flake .#desktop
+   sudo cp -r . /mnt/home/vx/.nixos
+   shred -u /tmp/disk.key
+   ```
+
+6. Reboot. Plymouth asks for the passphrase. After logging in, take
+   ownership of the copied repository: `sudo chown -R vx: ~/.nixos`.
+
+The filesystem is mounted by its UUID, which disko derives from the name
+`nixos`, so the installed configuration does not depend on the disk paths.
 
 ## Formatting and linting
 

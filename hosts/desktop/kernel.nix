@@ -2,9 +2,13 @@
 
 {
   boot = {
-    # CachyOS default: BORE + sched_ext, Clang ThinLTO, generic x86-64.
-    # Chaotic only caches generic and Zen 4 builds, and Zen 4 won't run on Zen 3.
-    kernelPackages = pkgs.linuxPackages_cachyos;
+    # CachyOS with the BORE scheduler (+ sched_ext), GCC, generic x86-64.
+    # Chaotic's plain linuxPackages_cachyos is EEVDF (no CONFIG_SCHED_BORE)
+    # and Clang ThinLTO; with Clang, the out-of-tree bcachefs module (Rust +
+    # C) fails at module BTF generation, while this GCC build compiles it
+    # unmodified. Chaotic only caches generic and Zen 4 builds, and Zen 4
+    # won't run on Zen 3.
+    kernelPackages = pkgs.linuxPackages_cachyos-bore;
 
     consoleLogLevel = 0;
 
