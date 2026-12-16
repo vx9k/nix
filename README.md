@@ -72,8 +72,10 @@ once both disks are present (it waits up to 30 s for a missing one).
 This wipes **both** disks. It is only for a fresh install: switching a system
 installed on another layout to this configuration leaves it unbootable.
 
-1. Boot a NixOS installer with the **latest-kernel** image (the regular
-   minimal image's LTS kernel has no bcachefs). Check with
+1. Boot the minimal unstable installer
+   (`https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso`)
+   and pick the **"(Linux 7.x)"** boot entry, not the default "(Linux LTS)"
+   one: only the latest-kernel entry has bcachefs. Check with
    `sudo modprobe bcachefs`.
 2. Get this repository onto the installer and `cd` into it.
 3. Write the passphrase to the file disko reads it from (one line; the
