@@ -29,6 +29,8 @@
       url = "github:vx9k/wt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    caca.url = "github:poopware-laboratories/caca";
   };
 
   outputs =
