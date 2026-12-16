@@ -64,6 +64,8 @@
     pnpm
     eslint
 
+    python3
+
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
   ];
 }
