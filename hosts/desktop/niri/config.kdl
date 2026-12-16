@@ -78,9 +78,12 @@ window-rule {
 }
 
 // Games: turn VRR on while they are visible, and open them fullscreen.
+// Non-Steam games need their own match: War Thunder (wt-nix) runs through
+// xwayland-satellite, which reports the X11 class as the app-id.
 window-rule {
     match app-id=r#"^steam_app_\d+$"#
     match app-id="gamescope"
+    match app-id=r#"^War Thunder"#
     variable-refresh-rate true
     open-fullscreen true
 }
