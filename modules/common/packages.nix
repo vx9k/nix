@@ -19,7 +19,7 @@
     hyperfine
     jq
     lm_sensors
-    neovim
+    caca
     pciutils
     ripgrep
     tealdeer

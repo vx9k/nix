@@ -28,7 +28,10 @@
 
   nixpkgs = {
     config.allowUnfree = true;
-    overlays = [ inputs.fenix.overlays.default ];
+    overlays = [
+      inputs.fenix.overlays.default
+      inputs.caca.overlays.default
+    ];
   };
 
   programs.nix-ld.enable = true;
