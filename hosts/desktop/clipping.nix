@@ -1,7 +1,12 @@
-# Clipping: a 30 second replay buffer that is always running, saved from
-# niri binds on the numpad (see niri/config.kdl). niri handles the binds itself,
-# so they work whatever window has focus, Flatpak games (Sober) included,
-# which OBS hotkeys do not on Wayland.
+# Clipping: a 30 second replay buffer that is always running, saved with
+# numpad keys. They are KDE global shortcuts, which KWin handles itself, so
+# they work whatever window has focus, Flatpak games (Sober) included, which
+# OBS hotkeys do not on Wayland:
+#   Enter: save the last 30 s to ~/Videos/Clips and copy it to the clipboard
+#   -:     turn the replay buffer off/on (frees the CPU it uses to encode)
+#   *:     open ~/Videos/Clips
+#   /:     show whether the replay buffer is on
+# They can be changed in System Settings > Keyboard > Shortcuts > Clips.
 #
 # The RX 6500 XT (Navi 24) has no hardware video encoder, so this encodes
 # H.264 on the CPU with x264.
@@ -27,9 +32,8 @@ let
     text = ''
       mkdir -p "${clipDir}"
       rm -f "${socket}"
-      # Portal capture, not KMS: it honours niri's block-out-from "screencast"
-      # rules (the keyring window). The portal asks which screen to record
-      # once and keeps the choice in ~/.config/gpu-screen-recorder/.
+      # Portal capture: the KDE portal asks which screen to record once, and
+      # the choice is kept in ~/.config/gpu-screen-recorder/.
       exec gpu-screen-recorder \
         -w portal -restore-portal-session yes \
         -encoder cpu -k h264 -c mp4 -f 60 \
@@ -42,7 +46,8 @@ let
     '';
   };
 
-  # Toasts go through mako (session.nix), which draws above fullscreen games.
+  # Toasts are Plasma notifications; gui.nix lets them show over fullscreen
+  # games and while the screen is recorded.
   notify = "notify-send --app-name=Clips --transient --expire-time=3000";
 
   save = pkgs.writeShellApplication {
@@ -119,6 +124,58 @@ let
     '';
   };
 
+  open = pkgs.writeShellApplication {
+    name = "clip-open";
+    runtimeInputs = with pkgs; [
+      coreutils
+      xdg-utils
+    ];
+    text = ''
+      mkdir -p "${clipDir}"
+      exec xdg-open "${clipDir}"
+    '';
+  };
+
+  # kglobalacceld registers the X-KDE-Shortcuts of every application's
+  # actions as default global shortcuts (detectAppsWithShortcuts). "Service"
+  # leaves out a shortcut for launching the entry itself, which opens the
+  # clips folder from the launcher.
+  shortcuts = pkgs.writeTextFile {
+    name = "clips-desktop";
+    destination = "/share/applications/clips.desktop";
+    text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Clips
+      Comment=Replay buffer clips
+      Icon=media-record
+      Exec=${open}/bin/clip-open
+      Categories=AudioVideo;Recorder;
+      X-KDE-GlobalShortcutType=Service
+      Actions=save;toggle;open;status;
+
+      [Desktop Action save]
+      Name=Save Clip (last ${toString seconds} s)
+      Exec=${save}/bin/clip-save
+      X-KDE-Shortcuts=Num+Enter
+
+      [Desktop Action toggle]
+      Name=Clip Buffer On/Off
+      Exec=${toggle}/bin/clip-toggle
+      X-KDE-Shortcuts=Num+-
+
+      [Desktop Action open]
+      Name=Open Clips Folder
+      Exec=${open}/bin/clip-open
+      X-KDE-Shortcuts=Num+*
+
+      [Desktop Action status]
+      Name=Clip Buffer Status
+      Exec=${status}/bin/clip-status
+      X-KDE-Shortcuts=Num+/
+    '';
+  };
+
   # Toasts for the buffer starting and stopping, from systemd, so they also
   # show at login and when it crashes, not only from the toggle bind.
   onStart = pkgs.writeShellScript "clip-replay-on" ''
@@ -138,6 +195,8 @@ in
     save
     toggle
     status
+    open
+    shortcuts
   ];
 
   systemd.user.services.clip-replay = {
@@ -147,7 +206,7 @@ in
     after = [
       "graphical-session.target"
       "xdg-desktop-portal.service"
-      "mako.service"
+      "plasma-plasmashell.service"
     ];
     serviceConfig = {
       ExecStart = "${replay}/bin/clip-replay";

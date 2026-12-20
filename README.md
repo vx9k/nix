@@ -18,7 +18,7 @@ hosts/desktop/
   default.nix       boot loader, timezone, state version
   disko.nix         disk layout: esp + encrypted bcachefs pooled over ssd and hdd
   filesystems.nix   bcachefs support (out-of-tree module, stage 1 unlock)
-  boot-splash.nix   plymouth, tribar theme
+  boot-splash.nix   plymouth, bgrt theme
   hardware-configuration.nix
   hardware.nix      cpu, firmware, gpu
   kernel.nix        cachyos-bore kernel from chaotic-nyx (gcc), parameters, sysctl
@@ -26,9 +26,9 @@ hosts/desktop/
   networking.nix    networkd, firewall
   users.nix
   shell.nix         nushell for vx, bash for everyone else (blesh, fzf, starship, zoxide)
-  gui.nix           ly, niri-git, firefox-nightly
+  gui.nix           plasma 6, plasma login manager, kde defaults, firefox-nightly
   gaming.nix        steam, gamescope, gamemode, mangohud, war thunder (wt-nix)
-  session.nix       dbus, gnome keyring, polkit, xdg, portals
+  session.nix       dbus, kwallet, ssh-agent (ksshaskpass), xdg, portals
   audio.nix         pipewire, wireplumber
   virtualisation.nix kvm, libvirt
   tpm.nix           tpm2, pkcs11, openssl provider
@@ -107,6 +107,41 @@ installed on another layout to this configuration leaves it unbootable.
 
 The filesystem is mounted by its UUID, which disko derives from the name
 `nixos`, so the installed configuration does not depend on the disk paths.
+
+## Desktop
+
+KDE Plasma 6 on Wayland, logged into from Plasma Login Manager (not SDDM).
+Defaults that NixOS has no option for are written to `/etc/xdg` (latam
+layout, NumLock on, flat mouse acceleration, poopterm as the terminal,
+notifications over fullscreen windows); KDE reads them after `~/.config`, so
+anything changed in System Settings wins.
+
+KWallet is unlocked with the login password through PAM. On the first login
+ksecretd creates the `kdewallet` wallet with that password; keep the two the
+same, or the wallet asks for its own password after login. KWallet also
+serves `org.freedesktop.secrets`, so libsecret apps store their secrets there.
+
+SSH keys go through OpenSSH's agent. At login `ssh-add` loads `~/.ssh/id_*`
+and `ksshaskpass` asks for the passphrase once; tick "Remember password" to
+keep it in KWallet.
+
+Clip shortcuts (`clipping.nix`), changeable in System Settings > Keyboard >
+Shortcuts > Clips:
+
+| Key | Action |
+| --- | --- |
+| Numpad Enter | save the last 30 s to `~/Videos/Clips`, copy it to the clipboard |
+| Numpad - | turn the replay buffer off/on |
+| Numpad * | open `~/Videos/Clips` |
+| Numpad / | show whether the replay buffer is on |
+
+### Moving over from niri
+
+Settings from the niri setup that live in the home directory and are no
+longer used can be removed after the first Plasma login: `~/.config/niri`,
+`~/.local/share/keyrings` (gnome-keyring: move any secrets you still need to
+KWallet first, e.g. with Seahorse before switching), and
+`~/.config/gpu-screen-recorder` (the portal asks for the screen again).
 
 ## Formatting and linting
 

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   fonts = {
@@ -20,7 +20,9 @@
         style = "slight";
       };
 
-      defaultFonts = {
+      # mkBefore: desktop modules (Plasma: Noto Sans, Hack) add their own,
+      # which stay after these as fallbacks.
+      defaultFonts = lib.mapAttrs (_: lib.mkBefore) {
         sansSerif = [ "Inter" ];
         serif = [ "Source Serif 4" ];
         monospace = [ "JetBrainsMono Nerd Font" ];

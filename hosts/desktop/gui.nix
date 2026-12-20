@@ -71,6 +71,9 @@ let
     # 48 kHz they do a quarter of the work and PipeWire's quality-14
     # resampler upsamples instead of Firefox's.
     "media.cubeb.force_sample_rate" = 48000;
+
+    # KDE's file dialog, through the portal (default: only under Flatpak).
+    "widget.use-xdg-desktop-portal.file-picker" = 1;
   };
 
   # Set with pref() rather than lockPref(): Firefox ignores these unless they
@@ -80,6 +83,10 @@ let
     # PipeWire quantum (1024 at 192 kHz). Default 512.
     "media.cubeb_latency_mtg_frames" = 256;
   };
+
+  # KConfig INI. Section names are kept as they are, so nested groups can
+  # be written as "Outer][Inner" (toINI escapes brackets by default).
+  kdeConfig = lib.generators.toINI { mkSectionName = lib.id; };
 
   prefLines =
     fn: prefs:
@@ -91,21 +98,18 @@ let
 in
 {
   services = {
-    displayManager.ly = {
-      enable = true;
-      settings = {
-        tty = 2;
-      };
-    };
-    flatpak.enable = true;
+    # Plasma 6 on Wayland, logged into from Plasma Login Manager (the
+    # replacement for SDDM). The plasma6 module adds the Plasma session, the
+    # KDE portal, KWallet (with its PAM module on "login", which
+    # plasmalogin's own PAM stack includes) and the standard KDE apps.
+    desktopManager.plasma6.enable = true;
+    displayManager.plasma-login-manager.enable = true;
 
-    gnome = {
-      # Nautilus search and recent files
-      localsearch.enable = true;
-      tinysparql.enable = true;
-      # Spacebar quick preview in Nautilus
-      sushi.enable = true;
-    };
+    # Read by systemd-localed. The login screen's KWin follows locale1, so
+    # this is the greeter's layout; the session's is in kxkbrc below.
+    xserver.xkb.layout = "latam";
+
+    flatpak.enable = true;
   };
 
   # NixOS does not manage Flatpak remotes, so add Flathub at boot.
@@ -122,11 +126,6 @@ in
   };
 
   programs = {
-    niri = {
-      enable = true;
-      package = pkgs.niri_git;
-    };
-
     firefox = {
       enable = true;
       package = pkgs.firefox_nightly;
@@ -141,35 +140,55 @@ in
       enable = true;
       plugins = with pkgs.obs-studio-plugins; [
         obs-pipewire-audio-capture
-        wlrobs
       ];
     };
   };
 
-  # niri reads this when ~/.config/niri/config.kdl does not exist.
-  environment.etc."niri/config.kdl".source = ./niri/config.kdl;
+  # System-wide KDE defaults. KConfig reads /etc/xdg after the user's own
+  # ~/.config, so these apply until changed in System Settings.
+  environment.etc = {
+    "xdg/kxkbrc".text = kdeConfig {
+      Layout = {
+        Use = true;
+        LayoutList = "latam";
+      };
+    };
 
-  xdg.mime.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
+    # Read by KWin, in the session and on the login screen.
+    "xdg/kcminputrc".text = kdeConfig {
+      # 0 is on (1 off, 2 leave as is).
+      Keyboard.NumLock = 0;
+      # Default for every mouse without its own settings: flat acceleration
+      # (LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT).
+      "Libinput][Defaults][Pointer".PointerAccelerationProfile = 1;
+    };
 
-  environment.systemPackages = with pkgs; [
-    adwaita-icon-theme
-    adwaita-icon-theme-legacy
-    hicolor-icon-theme
+    "xdg/kdeglobals".text = kdeConfig {
+      # "Open Terminal Here" in Dolphin and the like.
+      General = {
+        TerminalApplication = "poopterm";
+        TerminalService = "poopterm.desktop";
+      };
+    };
 
-    nautilus
-    # Video and ebook thumbnails in Nautilus
-    ffmpegthumbnailer
-    gnome-epub-thumbnailer
+    # Plasma's Do Not Disturb turns on for any fullscreen window and while
+    # the screen is shared by default. The clip buffer (clipping.nix)
+    # records through the screen-cast portal the whole time, so that would
+    # hide every notification, and the clip toasts are meant to show over
+    # fullscreen games.
+    "xdg/plasmanotifyrc".text = kdeConfig {
+      DoNotDisturb = {
+        WhenFullscreen = false;
+        WhenScreenSharing = false;
+      };
+    };
+  };
 
-    cliphist
+  xdg.mime.defaultApplications."inode/directory" = "org.kde.dolphin.desktop";
+
+  environment.systemPackages = [
     inputs.poopterm.packages.${pkgs.stdenv.hostPlatform.system}.default
-    playerctl
-    wayland-utils
-    wev
-    wl-clipboard
-    wlr-randr
-    wtype
-    # niri spawns it on demand to run X11 apps
-    xwayland-satellite
+    pkgs.wayland-utils
+    pkgs.wl-clipboard
   ];
 }

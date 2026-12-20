@@ -1,34 +1,65 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
+# Session services around Plasma (gui.nix). Plasma itself brings the polkit
+# agent (polkit-kde-agent), notifications (plasmashell), the KDE portal and
+# KWallet, which also serves the Secret Service API (org.freedesktop.secrets)
+# for libsecret apps.
+#
+# KWallet is unlocked at login: pam_kwallet5 runs in the "login" PAM stack,
+# which plasmalogin's includes, and passes the password to ksecretd. On the
+# first login ksecretd creates the "kdewallet" wallet with that password; it
+# only stays in step with the login password while the two are the same.
+let
+  ksshaskpass = lib.getExe' pkgs.kdePackages.ksshaskpass "ksshaskpass";
+in
 {
-  services = {
-    dbus = {
-      enable = true;
-      implementation = "broker";
-    };
-
-    gnome = {
-      gnome-keyring.enable = true;
-      gcr-ssh-agent.enable = true;
-    };
-
-    gvfs.enable = true;
-    udisks2.enable = true;
+  services.dbus = {
+    enable = true;
+    implementation = "broker";
   };
 
-  security = {
-    polkit.enable = true;
-    soteria.enable = true;
-
-    pam.services = {
-      login.enableGnomeKeyring = true;
-      ly.enableGnomeKeyring = true;
-    };
+  programs.ssh = {
+    # OpenSSH's agent, socket at $XDG_RUNTIME_DIR/ssh-agent. Passphrases are
+    # asked with ksshaskpass (the plasma6 module's askPassword), which can
+    # keep them in KWallet.
+    startAgent = true;
+    enableAskPassword = true;
+    # Before any Host block, so it applies to every host.
+    extraConfig = lib.mkBefore ''
+      AddKeysToAgent yes
+    '';
   };
 
-  programs = {
-    dconf.enable = true;
-    seahorse.enable = true;
+  systemd.user.services = {
+    # The agent's socket for everything the session starts. The NixOS module
+    # only exports it from /etc/profile, which nushell does not read.
+    ssh-agent.serviceConfig.ExecStartPost = "${pkgs.systemd}/bin/systemctl --user set-environment SSH_AUTH_SOCK=%t/ssh-agent";
+
+    # Load the default keys (~/.ssh/id_*) at login. ksshaskpass takes the
+    # passphrase from KWallet; the first time it asks, with "Remember
+    # password" to store it there.
+    ssh-add = {
+      description = "Add SSH keys to the agent";
+      wantedBy = [ "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      requires = [ "ssh-agent.service" ];
+      after = [
+        "graphical-session.target"
+        "ssh-agent.service"
+        "plasma-kwallet-pam.service"
+      ];
+      environment = {
+        SSH_AUTH_SOCK = "%t/ssh-agent";
+        SSH_ASKPASS = ksshaskpass;
+        SSH_ASKPASS_REQUIRE = "force";
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.openssh}/bin/ssh-add -q";
+        # 1: no keys to add.
+        SuccessExitStatus = 1;
+      };
+    };
   };
 
   xdg = {
@@ -41,10 +72,6 @@
     portal = {
       enable = true;
       xdgOpenUsePortal = true;
-      extraPortals = with pkgs; [
-        xdg-desktop-portal-gnome
-        xdg-desktop-portal-gtk
-      ];
     };
 
     terminal-exec = {
@@ -53,60 +80,10 @@
     };
   };
 
+  # xdg-user-dirs creates the XDG user directories at login, through its
+  # autostart entry.
   environment.systemPackages = with pkgs; [
     xdg-user-dirs
     xdg-utils
   ];
-
-  # Notification pop-ups (clip toasts, niri screenshots, apps). Layer overlay
-  # draws them above fullscreen games too.
-  systemd.user.services.mako = {
-    description = "Notification daemon";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    serviceConfig = {
-      Type = "dbus";
-      BusName = "org.freedesktop.Notifications";
-      ExecStart = "${pkgs.mako}/bin/mako --config ${pkgs.writeText "mako-config" ''
-        font=Inter 11
-        background-color=#1e1e2ef0
-        text-color=#cdd6f4
-        border-color=#89b4fa
-        border-size=2
-        border-radius=10
-        padding=12,14
-        outer-margin=20
-        margin=8
-        width=340
-        icons=0
-        layer=overlay
-        anchor=top-right
-        default-timeout=5000
-
-        [urgency=critical]
-        border-color=#f38ba8
-        default-timeout=10000
-
-        [app-name=Clips]
-        border-color=#a6e3a1
-        default-timeout=3000
-
-        [app-name=Clips urgency=critical]
-        border-color=#f38ba8
-        default-timeout=6000
-      ''}";
-      Restart = "on-failure";
-    };
-  };
-
-  systemd.user.services.xdg-user-dirs = {
-    description = "Create XDG user directories";
-    wantedBy = [ "graphical-session-pre.target" ];
-    before = [ "graphical-session-pre.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.xdg-user-dirs}/bin/xdg-user-dirs-update";
-    };
-  };
 }

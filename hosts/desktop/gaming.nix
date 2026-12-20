@@ -34,7 +34,7 @@ in
       protontricks.enable = true;
       # Lets Steam Input drive the mouse and keyboard under Wayland
       extest.enable = true;
-      # Big Picture session in gamescope, selectable from ly
+      # Big Picture session in gamescope, selectable on the login screen
       gamescopeSession.enable = true;
     };
 

@@ -14,7 +14,7 @@ let
   };
 
   # No "node.autoconnect" here: stream.properties apply to every pw_stream,
-  # video included. Forcing it on niri's screencast source makes WirePlumber
+  # video included. Forcing it on the compositor's screencast source makes WirePlumber
   # look for a sink to link it to, fail with "no target node available",
   # and error the stream, which leaves the viewer on a black screen.
   streamProperties = {
@@ -120,7 +120,7 @@ in
           "mem.warn-mlock" = false;
           "mem.allow-mlock" = true;
           # No "mem.mlock-all": this section is read by every PipeWire client
-          # (niri, the portal, recorders), and it pinned all of their memory,
+          # (KWin, the portal, recorders), and it pinned all of their memory,
           # over 3 GB in total. The pipewire and pipewire-pulse servers keep it.
           "log.level" = 0;
           "default.clock.quantum-limit" = 16384;
