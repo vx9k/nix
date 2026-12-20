@@ -4,7 +4,6 @@
     ./network.nix
     ./nix.nix
     ./packages.nix
-    ./pi-web.nix
     ./security.nix
     ./system.nix
     ./zram.nix

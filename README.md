@@ -13,7 +13,6 @@ modules/common/     shared by every host
   security.nix      sudo-rs
   nix.nix           nix settings, nixpkgs, nix-ld
   packages.nix      system packages, cli tools, uutils, llvm, rust toolchain
-  pi-web.nix        local pi-web gateway (web search/fetch for pi)
   fonts.nix
 hosts/desktop/
   default.nix       boot loader, timezone, state version
